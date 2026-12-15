@@ -1,0 +1,122 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-isco-3352
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.taxexcisedocumentationlogistics.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-isco-3352")
+  (:iri-base "https://itonami.cloud/ns/tax-excise-documentation-logistics#")
+
+  (class :tax-excise-documentation-logistics/FilingIntakeRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:tax-excise-documentation-logistics/DomainGovernedArtifact])
+    (:primary-key :tax-excise-documentation-logistics/entityId)
+    (:required [:tax-excise-documentation-logistics/entityId :tax-excise-documentation-logistics/returnCode :tax-excise-documentation-logistics/intakeTimestamp :tax-excise-documentation-logistics/filingStatus :tax-excise-documentation-logistics/isArchived :tax-excise-documentation-logistics/documentCount])
+    (:invariant "A filing record cannot transition to archived status unless isArchived is true and documentCount is greater than zero.")
+    (:meaning "governs the state transitions of a filing from intake through validation to archival"))
+
+  (class :tax-excise-documentation-logistics/ReturnReceiptLog
+    (:extends [:kotoba/Resource])
+    (:implements [:tax-excise-documentation-logistics/DomainGovernedArtifact])
+    (:primary-key :tax-excise-documentation-logistics/entityId)
+    (:required [:tax-excise-documentation-logistics/entityId :tax-excise-documentation-logistics/receiptNumber :tax-excise-documentation-logistics/issuedAt :tax-excise-documentation-logistics/acknowledgedBy :tax-excise-documentation-logistics/isAcknowledged])
+    (:invariant "Once a ReturnReceiptLog entry has issuedAt set, no subsequent mutation of receiptNumber or acknowledgedBy is permitted.")
+    (:meaning "ensures return receipt log entries are append-only and never modified after issuance"))
+
+  (class :tax-excise-documentation-logistics/AuditAppointment
+    (:extends [:kotoba/Resource])
+    (:implements [:tax-excise-documentation-logistics/DomainGovernedArtifact])
+    (:primary-key :tax-excise-documentation-logistics/entityId)
+    (:required [:tax-excise-documentation-logistics/entityId :tax-excise-documentation-logistics/scheduledDate :tax-excise-documentation-logistics/auditScope :tax-excise-documentation-logistics/isConfirmed :tax-excise-documentation-logistics/durationMinutes])
+    (:invariant "An ActorSession cannot execute any operation not explicitly listed in the GovernorPolicy's allowedOperations field.")
+    (:meaning "structurally prevents any operation outside the allowed-ops list from executing"))
+
+  (class :tax-excise-documentation-logistics/OfficeSupplyOrder
+    (:extends [:kotoba/Resource])
+    (:implements [:tax-excise-documentation-logistics/DomainGovernedArtifact])
+    (:primary-key :tax-excise-documentation-logistics/entityId)
+    (:required [:tax-excise-documentation-logistics/entityId :tax-excise-documentation-logistics/itemDescription :tax-excise-documentation-logistics/quantity :tax-excise-documentation-logistics/estimatedCost :tax-excise-documentation-logistics/isFulfilled :tax-excise-documentation-logistics/orderedAt])
+    (:invariant "An AuditAppointment with isConfirmed equal to false must have a scheduledDate strictly in the future relative to the current timestamp.")
+    (:meaning "manages temporal constraints and confirmation state for audit appointments"))
+
+  (class :tax-excise-documentation-logistics/GovernorPolicy
+    (:extends [:kotoba/Resource])
+    (:implements [:tax-excise-documentation-logistics/DomainGovernedArtifact])
+    (:primary-key :tax-excise-documentation-logistics/entityId)
+    (:required [:tax-excise-documentation-logistics/entityId :tax-excise-documentation-logistics/policyName :tax-excise-documentation-logistics/allowedOperations :tax-excise-documentation-logistics/isActive :tax-excise-documentation-logistics/enforcedAt])
+    (:invariant "An OfficeSupplyOrder cannot have isFulfilled set to true unless quantity is greater than zero and estimatedCost is a positive value.")
+    (:meaning "tracks the lifecycle of office supply orders from placement through fulfillment"))
+
+  (class :tax-excise-documentation-logistics/ActorSession
+    (:extends [:kotoba/Resource])
+    (:implements [:tax-excise-documentation-logistics/DomainGovernedArtifact])
+    (:primary-key :tax-excise-documentation-logistics/entityId)
+    (:required [:tax-excise-documentation-logistics/entityId :tax-excise-documentation-logistics/sessionIdentity :tax-excise-documentation-logistics/startedAt :tax-excise-documentation-logistics/endedAt :tax-excise-documentation-logistics/isActive :tax-excise-documentation-logistics/operationsExecuted])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A session record for the governor-gated actor performing documentation and logistics tasks."))
+
+  (relation :tax-excise-documentation-logistics/filingHasReceipt
+    (:from :tax-excise-documentation-logistics/FilingIntakeRecord)
+    (:to :tax-excise-documentation-logistics/ReturnReceiptLog)
+    (:foreign-key :tax-excise-documentation-logistics/entityId))
+
+  (relation :tax-excise-documentation-logistics/filingTriggersAudit
+    (:from :tax-excise-documentation-logistics/FilingIntakeRecord)
+    (:to :tax-excise-documentation-logistics/AuditAppointment)
+    (:foreign-key :tax-excise-documentation-logistics/entityId))
+
+  (relation :tax-excise-documentation-logistics/actorSessionExecutedUnder
+    (:from :tax-excise-documentation-logistics/ActorSession)
+    (:to :tax-excise-documentation-logistics/GovernorPolicy)
+    (:foreign-key :tax-excise-documentation-logistics/entityId))
+
+  (relation :tax-excise-documentation-logistics/actorSessionManagedSupply
+    (:from :tax-excise-documentation-logistics/ActorSession)
+    (:to :tax-excise-documentation-logistics/OfficeSupplyOrder)
+    (:foreign-key :tax-excise-documentation-logistics/entityId))
+
+  (relation :tax-excise-documentation-logistics/auditAppointmentRequiresFiling
+    (:from :tax-excise-documentation-logistics/AuditAppointment)
+    (:to :tax-excise-documentation-logistics/FilingIntakeRecord)
+    (:foreign-key :tax-excise-documentation-logistics/entityId))
+
+  (action :tax-excise-documentation-logistics/register-filing-intake
+    (:target :tax-excise-documentation-logistics/FilingIntakeRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a new filing intake record when a tax or excise return is received at the office."))
+
+  (action :tax-excise-documentation-logistics/log-return-receipt
+    (:target :tax-excise-documentation-logistics/ReturnReceiptLog)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Records a new return receipt issuance or acknowledgment in the immutable log."))
+
+  (action :tax-excise-documentation-logistics/schedule-audit-appointment
+    (:target :tax-excise-documentation-logistics/AuditAppointment)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a new audit appointment entry for a scheduled tax or excise audit."))
+
+  (action :tax-excise-documentation-logistics/place-supply-order
+    (:target :tax-excise-documentation-logistics/OfficeSupplyOrder)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Initiates a new office supply procurement order for documentation team needs."))
+
+  (action :tax-excise-documentation-logistics/activate-governor-policy
+    (:target :tax-excise-documentation-logistics/GovernorPolicy)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Enables a governor policy rule to gate operations within the actor workflow."))
+
+  (action :tax-excise-documentation-logistics/start-actor-session
+    (:target :tax-excise-documentation-logistics/ActorSession)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Initiates a new governor-gated actor session for documentation and logistics tasks."))
+
+)

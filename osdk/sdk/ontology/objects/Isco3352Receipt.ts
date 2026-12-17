@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { FilingIntakeRecord } from './FilingIntakeRecord.js';
+import type { Isco3352SchemeEntry } from './Isco3352SchemeEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -15,31 +15,34 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace ReturnReceiptLog {
+export namespace Isco3352Receipt {
   export type PropertyKeys =
-    | 'acknowledgedBy'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isAcknowledged'
-    | 'issuedAt'
-    | 'receiptNumber'
+    | 'ontologyVerificationState'
+    | 'receiptId'
+    | 'repositoryAnchorId'
+    | 'rootCid'
+    | 'schemeEntryId'
+    | 'storageBackend'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'verifiedAt';
 
   export interface Links {
-    readonly filingRecord: $SingleLinkAccessor<FilingIntakeRecord>;
+    readonly schemeEntry: $SingleLinkAccessor<Isco3352SchemeEntry>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AcknowledgedBy'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly acknowledgedBy: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -55,12 +58,6 @@ export namespace ReturnReceiptLog {
     /**
      *   property status: active
      *
-     *   display name: 'EntityId'
-     */
-    readonly entityId: $PropType['string'];
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -73,21 +70,39 @@ export namespace ReturnReceiptLog {
     /**
      *   property status: active
      *
-     *   display name: 'IsAcknowledged'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isAcknowledged: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IssuedAt'
+     *   display name: 'ReceiptId'
      */
-    readonly issuedAt: $PropType['timestamp'] | undefined;
+    readonly receiptId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'ReceiptNumber'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly receiptNumber: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RootCid'
+     */
+    readonly rootCid: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SchemeEntryId'
+     */
+    readonly schemeEntryId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StorageBackend'
+     */
+    readonly storageBackend: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -100,38 +115,44 @@ export namespace ReturnReceiptLog {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VerifiedAt'
+     */
+    readonly verifiedAt: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<ReturnReceiptLog, ReturnReceiptLog.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Isco3352Receipt, Isco3352Receipt.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof ReturnReceiptLog.Props = keyof ReturnReceiptLog.Props,
-  > = $Osdk.Instance<ReturnReceiptLog, OPTIONS, K>;
+    K extends keyof Isco3352Receipt.Props = keyof Isco3352Receipt.Props,
+  > = $Osdk.Instance<Isco3352Receipt, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof ReturnReceiptLog.Props = keyof ReturnReceiptLog.Props,
+    K extends keyof Isco3352Receipt.Props = keyof Isco3352Receipt.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface ReturnReceiptLog extends $ObjectTypeDefinition {
+export interface Isco3352Receipt extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'ReturnReceiptLog';
-  primaryKeyApiName: 'entityId';
+  apiName: 'Isco3352Receipt';
+  primaryKeyApiName: 'receiptId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: ReturnReceiptLog.ObjectSet;
-    props: ReturnReceiptLog.Props;
-    linksType: ReturnReceiptLog.Links;
-    strictProps: ReturnReceiptLog.StrictProps;
-    requiredProps: 'entityId';
-    apiName: 'ReturnReceiptLog';
-    description: 'An immutable log entry recording issuance or acknowledgment of a return receipt.';
-    displayName: 'Return Receipt Log';
+    objectSet: Isco3352Receipt.ObjectSet;
+    props: Isco3352Receipt.Props;
+    linksType: Isco3352Receipt.Links;
+    strictProps: Isco3352Receipt.StrictProps;
+    requiredProps: 'receiptId';
+    apiName: 'Isco3352Receipt';
+    description: 'Content-addressed CARv2 / B2 persistence receipt for ISCO-3352.';
+    displayName: 'ISCO-3352 Yataverse Receipt';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -139,24 +160,24 @@ export interface ReturnReceiptLog extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      filingRecord: $ObjectMetadata.Link<FilingIntakeRecord, false>;
+      schemeEntry: $ObjectMetadata.Link<Isco3352SchemeEntry, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'receiptId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'AcknowledgedBy'
+       *   display name: 'CanonicalTargetId'
        */
-      acknowledgedBy: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -172,12 +193,6 @@ export interface ReturnReceiptLog extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EntityId'
-       */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -190,21 +205,39 @@ export interface ReturnReceiptLog extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsAcknowledged'
+       *   display name: 'OntologyVerificationState'
        */
-      isAcknowledged: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IssuedAt'
+       *   display name: 'ReceiptId'
        */
-      issuedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      receiptId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ReceiptNumber'
+       *   display name: 'RepositoryAnchorId'
        */
-      receiptNumber: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RootCid'
+       */
+      rootCid: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SchemeEntryId'
+       */
+      schemeEntryId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StorageBackend'
+       */
+      storageBackend: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -217,22 +250,28 @@ export interface ReturnReceiptLog extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VerifiedAt'
+       */
+      verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
-    rid: 'ri.ReturnReceiptLog';
+    rid: 'ri.Isco3352Receipt';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'receiptId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const ReturnReceiptLog = {
+export const Isco3352Receipt = {
   type: 'object',
-  apiName: 'ReturnReceiptLog',
+  apiName: 'Isco3352Receipt',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'receiptId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.ReturnReceiptLog',
+    rid: 'ri.Isco3352Receipt',
   },
-} satisfies ReturnReceiptLog & { internalDoNotUseMetadata: { rid: string } } as ReturnReceiptLog;
+} satisfies Isco3352Receipt & { internalDoNotUseMetadata: { rid: string } } as Isco3352Receipt;
